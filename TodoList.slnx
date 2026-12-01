@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TodoList.Core/TodoList.Core.csproj" />
+    <Project Path="src/TodoList.Infrastructure/TodoList.Infrastructure.csproj" />
+    <Project Path="src/TodoList.SharedKernel/TodoList.SharedKernel.csproj" />
+    <Project Path="src/TodoList.Web/TodoList.Web.csproj" />
+  </Folder>
+</Solution>
