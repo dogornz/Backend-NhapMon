@@ -39,7 +39,7 @@ public sealed class ChangePasswordRequest
 }
 
 public sealed record AuthenticatedUserResponse(
-    Guid Id,
+    int Id,
     string Email,
     string FullName,
     string Role);

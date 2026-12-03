@@ -59,7 +59,7 @@ builder.Services
             OnTokenValidated = async context =>
             {
                 var userId = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (!Guid.TryParse(userId, out var parsedUserId))
+                if (!int.TryParse(userId, out var parsedUserId))
                 {
                     context.Fail("Token không có user id hợp lệ.");
                     return;
@@ -96,8 +96,6 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services
     .AddControllers()
-    .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()))
     .ConfigureApiBehaviorOptions(options =>
     {
         options.InvalidModelStateResponseFactory = actionContext =>

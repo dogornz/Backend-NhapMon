@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using TodoList.SharedKernel.Enums;
 
 namespace TodoList.SharedKernel.Contracts;
 
@@ -11,11 +10,15 @@ public sealed class CreateTaskRequest
     [MaxLength(4000)]
     public string? Description { get; init; }
 
-    [EnumDataType(typeof(TodoStatus))]
-    public TodoStatus Status { get; init; } = TodoStatus.Todo;
+    [RegularExpression(
+        "^(Todo|InProgress|Done)$",
+        ErrorMessage = "Status chỉ nhận Todo, InProgress hoặc Done.")]
+    public string Status { get; init; } = "Todo";
 
-    [EnumDataType(typeof(TaskPriority))]
-    public TaskPriority Priority { get; init; } = TaskPriority.Medium;
+    [RegularExpression(
+        "^(Low|Medium|High)$",
+        ErrorMessage = "Priority chỉ nhận Low, Medium hoặc High.")]
+    public string Priority { get; init; } = "Medium";
 
     public DateTimeOffset? DueDate { get; init; }
 }
@@ -28,11 +31,15 @@ public sealed class UpdateTaskRequest
     [MaxLength(4000)]
     public string? Description { get; init; }
 
-    [EnumDataType(typeof(TodoStatus))]
-    public TodoStatus Status { get; init; }
+    [RegularExpression(
+        "^(Todo|InProgress|Done)$",
+        ErrorMessage = "Status chỉ nhận Todo, InProgress hoặc Done.")]
+    public string Status { get; init; } = "Todo";
 
-    [EnumDataType(typeof(TaskPriority))]
-    public TaskPriority Priority { get; init; }
+    [RegularExpression(
+        "^(Low|Medium|High)$",
+        ErrorMessage = "Priority chỉ nhận Low, Medium hoặc High.")]
+    public string Priority { get; init; } = "Medium";
 
     public DateTimeOffset? DueDate { get; init; }
 
@@ -42,16 +49,22 @@ public sealed class UpdateTaskRequest
 
 public sealed class UpdateTaskStatusRequest
 {
-    [EnumDataType(typeof(TodoStatus))]
-    public TodoStatus Status { get; init; }
+    [RegularExpression(
+        "^(Todo|InProgress|Done)$",
+        ErrorMessage = "Status chỉ nhận Todo, InProgress hoặc Done.")]
+    public string Status { get; init; } = "Todo";
 }
 
 public sealed class TaskListQuery : IValidatableObject
 {
-    [EnumDataType(typeof(TodoStatus))]
-    public TodoStatus? Status { get; init; }
-    [EnumDataType(typeof(TaskPriority))]
-    public TaskPriority? Priority { get; init; }
+    [RegularExpression(
+        "^(Todo|InProgress|Done)$",
+        ErrorMessage = "Status chỉ nhận Todo, InProgress hoặc Done.")]
+    public string? Status { get; init; }
+    [RegularExpression(
+        "^(Low|Medium|High)$",
+        ErrorMessage = "Priority chỉ nhận Low, Medium hoặc High.")]
+    public string? Priority { get; init; }
     [MaxLength(200)]
     public string? Keyword { get; init; }
     public DateTimeOffset? DueFrom { get; init; }
@@ -77,11 +90,11 @@ public sealed class TaskListQuery : IValidatableObject
 }
 
 public sealed record TodoTaskResponse(
-    Guid Id,
+    int Id,
     string Title,
     string? Description,
-    TodoStatus Status,
-    TaskPriority Priority,
+    string Status,
+    string Priority,
     DateTimeOffset? DueDate,
     DateTimeOffset? CompletedAt,
     DateTimeOffset CreatedAt,

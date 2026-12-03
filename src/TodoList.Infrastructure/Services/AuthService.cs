@@ -11,7 +11,6 @@ using TodoList.Core.Interfaces;
 using TodoList.Infrastructure.Data;
 using TodoList.Infrastructure.Settings;
 using TodoList.SharedKernel.Contracts;
-using TodoList.SharedKernel.Enums;
 using TodoList.SharedKernel.Errors;
 
 namespace TodoList.Infrastructure.Services;
@@ -35,11 +34,10 @@ public sealed class AuthService(
 
         var user = new AppUser
         {
-            Id = Guid.NewGuid(),
             Email = request.Email.Trim(),
             NormalizedEmail = normalizedEmail,
             FullName = request.FullName.Trim(),
-            Role = UserRole.User,
+            Role = "User",
             CreatedAt = DateTimeOffset.UtcNow
         };
         user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
@@ -83,7 +81,7 @@ public sealed class AuthService(
         return CreateToken(user);
     }
 
-    public async Task<AuthenticatedUserResponse> GetMeAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<AuthenticatedUserResponse> GetMeAsync(int userId, CancellationToken cancellationToken)
     {
         var user = await dbContext.Users.SingleOrDefaultAsync(
             candidate => candidate.Id == userId,
@@ -92,7 +90,7 @@ public sealed class AuthService(
     }
 
     public async Task ChangePasswordAsync(
-        Guid userId,
+        int userId,
         ChangePasswordRequest request,
         CancellationToken cancellationToken)
     {
@@ -124,7 +122,7 @@ public sealed class AuthService(
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Email, user.Email),
             new Claim(ClaimTypes.Name, user.FullName),
-            new Claim(ClaimTypes.Role, user.Role.ToString())
+            new Claim(ClaimTypes.Role, user.Role)
         };
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -141,7 +139,7 @@ public sealed class AuthService(
     private static string NormalizeEmail(string email) => email.Trim().ToUpperInvariant();
 
     private static AuthenticatedUserResponse ToResponse(AppUser user) =>
-        new(user.Id, user.Email, user.FullName, user.Role.ToString());
+        new(user.Id, user.Email, user.FullName, user.Role);
 
     private static bool IsUniqueConstraintViolation(DbUpdateException exception) =>
         exception.GetBaseException() is SqlException { Number: 2601 or 2627 };

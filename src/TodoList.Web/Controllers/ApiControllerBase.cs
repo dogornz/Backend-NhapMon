@@ -7,12 +7,12 @@ namespace TodoList.Web.Controllers;
 [ApiController]
 public abstract class ApiControllerBase : ControllerBase
 {
-    protected Guid CurrentUserId
+    protected int CurrentUserId
     {
         get
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            return Guid.TryParse(userId, out var parsed)
+            return int.TryParse(userId, out var parsed)
                 ? parsed
                 : throw new AppException(401, "UNAUTHENTICATED", "Chưa đăng nhập.");
         }

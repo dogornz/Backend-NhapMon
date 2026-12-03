@@ -2,11 +2,10 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoList.Core.Interfaces;
 using TodoList.SharedKernel.Contracts;
-using TodoList.SharedKernel.Enums;
 
 namespace TodoList.Web.Controllers;
 
-[Authorize(Roles = nameof(UserRole.Admin))]
+[Authorize(Roles = "Admin")]
 [Route("api/admin")]
 public sealed class AdminController(IAdminService adminService) : ApiControllerBase
 {
@@ -16,9 +15,9 @@ public sealed class AdminController(IAdminService adminService) : ApiControllerB
         CancellationToken cancellationToken) =>
         Ok(await adminService.ListUsersAsync(query, cancellationToken));
 
-    [HttpPut("users/{id:guid}/lock")]
+    [HttpPut("users/{id:int}/lock")]
     public async Task<IActionResult> SetUserLock(
-        Guid id,
+        int id,
         SetUserLockRequest request,
         CancellationToken cancellationToken)
     {

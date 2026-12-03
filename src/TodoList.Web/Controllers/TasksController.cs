@@ -29,26 +29,26 @@ public sealed class TasksController(ITaskService taskService) : ApiControllerBas
     public async Task<ActionResult<IReadOnlyList<TodoTaskResponse>>> Overdue(CancellationToken cancellationToken) =>
         Ok(await taskService.GetOverdueAsync(CurrentUserId, cancellationToken));
 
-    [HttpGet("{id:guid}", Name = nameof(GetById))]
-    public async Task<ActionResult<TodoTaskResponse>> GetById(Guid id, CancellationToken cancellationToken) =>
+    [HttpGet("{id:int}", Name = nameof(GetById))]
+    public async Task<ActionResult<TodoTaskResponse>> GetById(int id, CancellationToken cancellationToken) =>
         Ok(await taskService.GetAsync(CurrentUserId, id, cancellationToken));
 
-    [HttpPut("{id:guid}")]
+    [HttpPut("{id:int}")]
     public async Task<ActionResult<TodoTaskResponse>> Update(
-        Guid id,
+        int id,
         UpdateTaskRequest request,
         CancellationToken cancellationToken) =>
         Ok(await taskService.UpdateAsync(CurrentUserId, id, request, cancellationToken));
 
-    [HttpPatch("{id:guid}/status")]
+    [HttpPatch("{id:int}/status")]
     public async Task<ActionResult<TodoTaskResponse>> UpdateStatus(
-        Guid id,
+        int id,
         UpdateTaskStatusRequest request,
         CancellationToken cancellationToken) =>
         Ok(await taskService.UpdateStatusAsync(CurrentUserId, id, request, cancellationToken));
 
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         await taskService.DeleteAsync(CurrentUserId, id, cancellationToken);
         return NoContent();

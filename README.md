@@ -8,7 +8,7 @@ Luồng một request đi qua:
 
 `Controller (Web) -> Service interface (Core) -> Service implementation (Infrastructure) -> SQL Server`
 
-- `TodoList.SharedKernel`: DTO cho request/response, enum dùng chung, lỗi API.
+- `TodoList.SharedKernel`: DTO cho request/response và lỗi API.
 - `TodoList.Core`: entity và interface mô tả các nghiệp vụ; không phụ thuộc Web hay SQL Server.
 - `TodoList.Infrastructure`: EF Core, cấu hình bảng, lưu dữ liệu và phần thực thi nghiệp vụ.
 - `TodoList.Web`: endpoint, JWT, middleware lỗi, validation, Swagger và cấu hình ứng dụng.
@@ -45,6 +45,14 @@ dotnet user-secrets set "BootstrapAdmin:Email" "admin@example.com" --project src
 dotnet user-secrets set "BootstrapAdmin:FullName" "Todo Admin" --project src\TodoList.Web
 dotnet user-secrets set "BootstrapAdmin:Password" "thay-bang-mat-khau-manh" --project src\TodoList.Web
 ```
+
+Database sử dụng số nguyên tự tăng (`Id` lần lượt là 1, 2, 3...). Các trạng thái và độ ưu tiên được gửi dưới dạng chữ:
+
+- Trạng thái: `Todo`, `InProgress`, `Done`
+- Độ ưu tiên: `Low`, `Medium`, `High`
+- Vai trò tài khoản: `User`, `Admin`
+
+Migration `UseIntegerIds` tạo lại bảng `Users` và `Tasks`. Chỉ chạy migration này khi không cần giữ dữ liệu cũ.
 
 Khởi tạo schema và chạy:
 
@@ -108,7 +116,7 @@ Ví dụ cập nhật task: lấy `rowVersion` từ response GET gần nhất r�
 | `403` | Đã đăng nhập nhưng role không đủ hoặc tài khoản bị khoá | Admin API cần role `Admin`; kiểm tra trạng thái khoá |
 | Task trả `404` dù ID có tồn tại | Task có thể thuộc user khác hoặc đã xoá mềm | Đây là hành vi bảo vệ dữ liệu; xác nhận user/token và `DeleteFlag` |
 | PUT trả `409 CONCURRENCY_CONFLICT` | Một request khác cập nhật task trước | GET lại task, ghép thay đổi cần thiết và gửi `rowVersion` mới nhất |
-| `400 VALIDATION_ERROR` | Body/query sai định dạng, enum sai, thiếu field, hoặc `dueDate` tạo task ở quá khứ | Xem `errors` theo từng field; sửa đúng kiểu và gửi lại |
+| `400 VALIDATION_ERROR` | Body/query sai định dạng, trạng thái/độ ưu tiên không nằm trong danh sách trên, thiếu field, hoặc `dueDate` tạo task ở quá khứ | Xem `errors` theo từng field; sửa đúng kiểu và gửi lại |
 | EF báo không tương thích | `dotnet-ef`/`Microsoft.EntityFrameworkCore.Design` khác major với EF Core | Dùng bản 10.x; kiểm tra bằng `dotnet ef --version` |
 
 Khi debug, xem `code`, `message`, `errors` trước; sau đó đặt breakpoint tại action controller và service tương ứng. Middleware chỉ trả chi tiết lỗi đã biết; lỗi hệ thống 500 được ghi log phía server nhưng không lộ stack trace cho client.

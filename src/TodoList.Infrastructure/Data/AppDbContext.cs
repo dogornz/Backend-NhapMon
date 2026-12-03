@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using TodoList.Core.Entities;
-using TodoList.SharedKernel.Enums;
 
 namespace TodoList.Infrastructure.Data;
 
@@ -19,7 +18,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.HasIndex(user => user.NormalizedEmail).IsUnique();
             entity.Property(user => user.PasswordHash).IsRequired();
             entity.Property(user => user.FullName).HasMaxLength(120).IsRequired();
-            entity.Property(user => user.Role).HasConversion<string>().HasMaxLength(20);
+            entity.Property(user => user.Role).HasMaxLength(20).IsRequired();
             entity.HasMany(user => user.Tasks)
                 .WithOne(task => task.User)
                 .HasForeignKey(task => task.UserId)
@@ -31,8 +30,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.HasKey(task => task.Id);
             entity.Property(task => task.Title).HasMaxLength(200).IsRequired();
             entity.Property(task => task.Description).HasMaxLength(4000);
-            entity.Property(task => task.Status).HasConversion<string>().HasMaxLength(20);
-            entity.Property(task => task.Priority).HasConversion<string>().HasMaxLength(20);
+            entity.Property(task => task.Status).HasMaxLength(20).IsRequired();
+            entity.Property(task => task.Priority).HasMaxLength(20).IsRequired();
             entity.Property(task => task.RowVersion).IsRowVersion();
             entity.HasIndex(task => new { task.UserId, task.DueDate });
             entity.HasQueryFilter(task => !task.DeleteFlag);

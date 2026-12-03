@@ -20,7 +20,7 @@ public sealed class SetUserLockRequest
 }
 
 public sealed record AdminUserResponse(
-    Guid Id,
+    int Id,
     string Email,
     string FullName,
     string Role,

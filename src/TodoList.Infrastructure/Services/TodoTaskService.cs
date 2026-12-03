@@ -3,7 +3,6 @@ using TodoList.Core.Entities;
 using TodoList.Core.Interfaces;
 using TodoList.Infrastructure.Data;
 using TodoList.SharedKernel.Contracts;
-using TodoList.SharedKernel.Enums;
 using TodoList.SharedKernel.Errors;
 
 namespace TodoList.Infrastructure.Services;
@@ -11,7 +10,7 @@ namespace TodoList.Infrastructure.Services;
 public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
 {
     public async Task<TodoTaskResponse> CreateAsync(
-        Guid userId,
+        int userId,
         CreateTaskRequest request,
         CancellationToken cancellationToken)
     {
@@ -19,14 +18,13 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
         var now = DateTimeOffset.UtcNow;
         var task = new TodoTask
         {
-            Id = Guid.NewGuid(),
             UserId = userId,
             Title = request.Title.Trim(),
             Description = request.Description?.Trim(),
             Status = request.Status,
             Priority = request.Priority,
             DueDate = request.DueDate,
-            CompletedAt = request.Status == TodoStatus.Done ? now : null,
+            CompletedAt = request.Status == "Done" ? now : null,
             CreatedAt = now,
             UpdatedAt = now
         };
@@ -37,7 +35,7 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
     }
 
     public async Task<PagedResult<TodoTaskResponse>> ListAsync(
-        Guid userId,
+        int userId,
         TaskListQuery query,
         CancellationToken cancellationToken)
     {
@@ -57,8 +55,8 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
     }
 
     public async Task<TodoTaskResponse> GetAsync(
-        Guid userId,
-        Guid taskId,
+        int userId,
+        int taskId,
         CancellationToken cancellationToken)
     {
         var task = await GetOwnedTaskAsync(userId, taskId, cancellationToken);
@@ -66,8 +64,8 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
     }
 
     public async Task<TodoTaskResponse> UpdateAsync(
-        Guid userId,
-        Guid taskId,
+        int userId,
+        int taskId,
         UpdateTaskRequest request,
         CancellationToken cancellationToken)
     {
@@ -80,7 +78,7 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
         task.Status = request.Status;
         task.Priority = request.Priority;
         task.DueDate = request.DueDate;
-        task.CompletedAt = request.Status == TodoStatus.Done
+        task.        CompletedAt = request.Status == "Done"
             ? task.CompletedAt ?? DateTimeOffset.UtcNow
             : null;
         task.UpdatedAt = DateTimeOffset.UtcNow;
@@ -100,14 +98,14 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
     }
 
     public async Task<TodoTaskResponse> UpdateStatusAsync(
-        Guid userId,
-        Guid taskId,
+        int userId,
+        int taskId,
         UpdateTaskStatusRequest request,
         CancellationToken cancellationToken)
     {
         var task = await GetOwnedTaskAsync(userId, taskId, cancellationToken);
         task.Status = request.Status;
-        task.CompletedAt = request.Status == TodoStatus.Done
+        task.CompletedAt = request.Status == "Done"
             ? task.CompletedAt ?? DateTimeOffset.UtcNow
             : null;
         task.UpdatedAt = DateTimeOffset.UtcNow;
@@ -115,7 +113,7 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
         return ToResponse(task);
     }
 
-    public async Task DeleteAsync(Guid userId, Guid taskId, CancellationToken cancellationToken)
+    public async Task DeleteAsync(int userId, int taskId, CancellationToken cancellationToken)
     {
         var task = await GetOwnedTaskAsync(userId, taskId, cancellationToken);
         task.DeleteFlag = true;
@@ -124,7 +122,7 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
     }
 
     public async Task<IReadOnlyList<TodoTaskResponse>> GetOverdueAsync(
-        Guid userId,
+        int userId,
         CancellationToken cancellationToken)
     {
         var now = DateTimeOffset.UtcNow;
@@ -134,15 +132,15 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
                 task.UserId == userId &&
                 task.DueDate.HasValue &&
                 task.DueDate < now &&
-                task.Status != TodoStatus.Done)
+                task.Status != "Done")
             .OrderBy(task => task.DueDate)
             .ToListAsync(cancellationToken);
         return tasks.Select(ToResponse).ToArray();
     }
 
     private async Task<TodoTask> GetOwnedTaskAsync(
-        Guid userId,
-        Guid taskId,
+        int userId,
+        int taskId,
         CancellationToken cancellationToken)
     {
         var task = await dbContext.Tasks.SingleOrDefaultAsync(
@@ -153,14 +151,14 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
 
     private static IQueryable<TodoTask> ApplyFilters(IQueryable<TodoTask> tasks, TaskListQuery query)
     {
-        if (query.Status.HasValue)
+        if (!string.IsNullOrWhiteSpace(query.Status))
         {
-            tasks = tasks.Where(task => task.Status == query.Status.Value);
+            tasks = tasks.Where(task => task.Status == query.Status);
         }
 
-        if (query.Priority.HasValue)
+        if (!string.IsNullOrWhiteSpace(query.Priority))
         {
-            tasks = tasks.Where(task => task.Priority == query.Priority.Value);
+            tasks = tasks.Where(task => task.Priority == query.Priority);
         }
 
         if (!string.IsNullOrWhiteSpace(query.Keyword))
@@ -188,10 +186,10 @@ public sealed class TodoTaskService(AppDbContext dbContext) : ITaskService
         return (query.SortBy.ToLowerInvariant(), descending) switch
         {
             ("priority", false) => tasks
-                .OrderBy(task => task.Priority == TaskPriority.Low ? 0 : task.Priority == TaskPriority.Medium ? 1 : 2)
+                .OrderBy(task => task.Priority == "Low" ? 0 : task.Priority == "Medium" ? 1 : 2)
                 .ThenBy(task => task.CreatedAt),
             ("priority", true) => tasks
-                .OrderByDescending(task => task.Priority == TaskPriority.Low ? 0 : task.Priority == TaskPriority.Medium ? 1 : 2)
+                .OrderByDescending(task => task.Priority == "Low" ? 0 : task.Priority == "Medium" ? 1 : 2)
                 .ThenByDescending(task => task.CreatedAt),
             ("createdat", false) => tasks.OrderBy(task => task.CreatedAt),
             ("createdat", true) => tasks.OrderByDescending(task => task.CreatedAt),

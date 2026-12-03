@@ -6,6 +6,6 @@ public interface IAuthService
 {
     Task<AuthenticatedUserResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken);
     Task<AuthTokenResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken);
-    Task<AuthenticatedUserResponse> GetMeAsync(Guid userId, CancellationToken cancellationToken);
-    Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request, CancellationToken cancellationToken);
+    Task<AuthenticatedUserResponse> GetMeAsync(int userId, CancellationToken cancellationToken);
+    Task ChangePasswordAsync(int userId, ChangePasswordRequest request, CancellationToken cancellationToken);
 }

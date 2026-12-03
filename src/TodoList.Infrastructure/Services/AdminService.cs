@@ -6,7 +6,6 @@ using TodoList.Core.Interfaces;
 using TodoList.Infrastructure.Data;
 using TodoList.SharedKernel.Contracts;
 using TodoList.SharedKernel.Errors;
-using TodoList.SharedKernel.Enums;
 
 namespace TodoList.Infrastructure.Services;
 
@@ -35,7 +34,7 @@ public sealed class AdminService(AppDbContext dbContext) : IAdminService
                     user.Id,
                     user.Email,
                     user.FullName,
-                    user.Role.ToString(),
+                    user.Role,
                     user.IsLocked,
                     user.CreatedAt))
                 .ToListAsync(cancellationToken);
@@ -44,8 +43,8 @@ public sealed class AdminService(AppDbContext dbContext) : IAdminService
     }
 
     public async Task SetUserLockAsync(
-        Guid adminId,
-        Guid userId,
+        int adminId,
+        int userId,
         bool isLocked,
         CancellationToken cancellationToken)
     {
@@ -75,12 +74,16 @@ public sealed class AdminService(AppDbContext dbContext) : IAdminService
             .GroupBy(task => task.Status)
             .Select(group => new { Status = group.Key, Count = group.LongCount() })
             .ToListAsync(cancellationToken);
-        var counts = Enum.GetValues<TodoStatus>()
-            .ToDictionary(status => status.ToString(), _ => 0L);
+        var counts = new Dictionary<string, long>
+        {
+            ["Todo"] = 0,
+            ["InProgress"] = 0,
+            ["Done"] = 0
+        };
 
         foreach (var group in groupedCounts)
         {
-            counts[group.Status.ToString()] = group.Count;
+            counts[group.Status] = group.Count;
         }
 
         return new AdminStatsResponse(totalUsers, totalTasks, counts);
@@ -118,11 +121,10 @@ public sealed class AdminSeeder(
 
         var admin = new AppUser
         {
-            Id = Guid.NewGuid(),
             Email = email.Trim(),
             NormalizedEmail = normalizedEmail,
             FullName = fullName.Trim(),
-            Role = UserRole.Admin,
+            Role = "Admin",
             CreatedAt = DateTimeOffset.UtcNow
         };
         admin.PasswordHash = passwordHasher.HashPassword(admin, password);
